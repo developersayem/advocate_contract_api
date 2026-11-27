@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from database import init_db
 
 
 app = FastAPI(
@@ -6,6 +7,10 @@ app = FastAPI(
     description="AI-Powered Contract Analysis",
     version="1.0.0"
 )
+
+@app.on_event("startup")
+async def startup_event():
+    init_db()
 
 
 @app.get("/")
