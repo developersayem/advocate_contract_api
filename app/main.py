@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from database import init_db
+from routes.contacts import router as contracts_router
 
 
 app = FastAPI(
@@ -26,4 +27,7 @@ async def root():
             "GET /analysis/{analysis_id}" : "Retrieve the results of a specific analysis by ID",
             "GET /analysis/contract/{contract_id}": "Retrieve a list of all analyses performed for a specific contract",
         }
-    } 
+    }
+
+
+app.include_router(contracts_router)
