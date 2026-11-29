@@ -40,3 +40,30 @@ async def analyse_contract_endpoint(contract_id: str):
         "analysis": result.model_dump (),
         "id": result.id
     }
+
+
+@router.get("/")
+def list_analyses():
+    analyses = []
+
+    for doc in analysis_collection.find({}):
+        doc["id"] = str(doc.pop("_id"))
+        analyses.append(doc)
+
+    return{
+        "analyses": analyses
+    }
+
+
+@router.get("/{analysis_id}")
+async def get_analysis(analysis_id: str):
+    analysis = analysis_collection.find_one({"_id": ObjectId(analysis_id)})
+
+    if not analysis:
+        raise HTTPException(status_code=404, detail="Analysis not found")
+
+    analysis["id"] = str(analysis.pop("_id"))
+
+    return{
+        "analysis": analysis
+    }
