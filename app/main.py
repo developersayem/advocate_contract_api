@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from database import init_db
 from routes.contacts import router as contracts_router
+from routes.analysis import router as analysis_router
 
 
 app = FastAPI(
@@ -31,3 +32,4 @@ async def root():
 
 
 app.include_router(contracts_router)
+app.include_router(analysis_router)

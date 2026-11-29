@@ -10,3 +10,5 @@ ALLOWED_EXTENSION = ["pdf", "txt"]
 MAX_FILE_SIZE_MB = 10
 
 UPLOAD_DIR = "uploads"
+
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
