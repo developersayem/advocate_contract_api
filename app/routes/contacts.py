@@ -1,4 +1,5 @@
 from fastapi import APIRouter, UploadFile, File, HTTPException
+from bson import ObjectId
 from PyPDF2 import PdfReader
 import os
 import uuid
@@ -68,9 +69,27 @@ file: UploadFile = File(...)
 async def list_contracts():
 
     contracts = []
-    for doc in contract_collection.find():
+    for doc in contract_collection.find({},{"text_content":0}):
         contract = Contact(**doc)
         contract.id = str(doc["_id"])
         contracts.append(contract.model_dump())
 
     return{"contracts": contracts}
+
+
+@router.get("/{contract_id}")
+async def get_contract(contract_id: str):
+
+    from bson import ObjectId
+    doc = contract_collection.find_one({"_id": ObjectId(contract_id)})
+    
+    if doc is None and ObjectId.is_valid(contract_id):
+        doc = contract_collection.find_one({"_id": ObjectId(contract_id)})
+
+    if not doc:
+        raise HTTPException(status_code=404, detail="Contract not found")
+
+    contract = Contact(**doc)
+    contract.id = str(doc["_id"])
+
+    return {"contract": contract.model_dump()}
