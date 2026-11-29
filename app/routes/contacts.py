@@ -13,7 +13,7 @@ router = APIRouter(
     tags=["contracts"]
 )
 
-@router.post("upload")
+@router.post("/upload")
 async def upload_contract(
 file: UploadFile = File(...)
 ):
@@ -45,6 +45,7 @@ file: UploadFile = File(...)
     page_count = len(PdfReader(file_path).pages) if ext == ".pdf" else 0
 
     contract_data = Contact(
+        contract_id=uuid.uuid4().hex,
         file_name=unique_name,
         original_name=file.filename,
         text_content=parsed,
@@ -61,3 +62,15 @@ file: UploadFile = File(...)
         "contract": contract_data.model_dump(),
         "id": contract_data.id
     }
+
+
+@router.get("/")
+async def list_contracts():
+
+    contracts = []
+    for doc in contract_collection.find():
+        contract = Contact(**doc)
+        contract.id = str(doc["_id"])
+        contracts.append(contract.model_dump())
+
+    return{"contracts": contracts}
