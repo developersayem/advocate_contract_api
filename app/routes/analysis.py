@@ -67,3 +67,16 @@ async def get_analysis(analysis_id: str):
     return{
         "analysis": analysis
     }
+
+@router.get("/contract/{contract_id}")
+def get_all_analysis_for_contract_id(contract_id: str):
+    analyses = []
+    data = analysis_collection.find({"contract_id": contract_id})
+
+    for doc in data:
+        doc["id"] = str(doc.pop("_id"))
+        analyses.append(doc)
+
+    return{
+        "analyses": analyses
+    }
