@@ -10,7 +10,7 @@ load_dotenv()
 client = AsyncOpenAI()
 
 
-async def analyse_contract(contract_id: str, text_content: str):
+async def analyse_contract(contract_id: str, text_content: str) -> AnalysisResult:
     prompt = CONTRACT_ANALYSIS_PROMPT.format(contract_text=text_content[:15000])
 
     response = await client.chat.completions.create(

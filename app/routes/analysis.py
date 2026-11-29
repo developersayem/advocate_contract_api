@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 from config import OPENAI_API_KEY
 from database import contract_collection, analysis_collection
 from bson import ObjectId
-from services.analyse_contract import analyse_contract
+from services.analyse_contract import analyse_contract as run_analysis
 
 
 router = APIRouter(
@@ -27,7 +27,7 @@ async def analyse_contract_endpoint(contract_id: str):
 
     contract_collection.update_one({"_id":ObjectId(contract_id)},{"$set":{"status":"analyzing"}})
 
-    result = await analyse_contract(contract_id, contract["text_content"])
+    result = await run_analysis(contract_id, contract["text_content"])
 
     doc = result.model_dump()
     insert_result = analysis_collection.insert_one(doc)
