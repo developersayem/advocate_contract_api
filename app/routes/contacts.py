@@ -1,8 +1,11 @@
 from fastapi import APIRouter, UploadFile, File, HTTPException
+from PyPDF2 import PdfReader
 import os
 import uuid
 from config import ALLOWED_EXTENSION, MAX_FILE_SIZE_MB, UPLOAD_DIR
 from services.document_parser import extract_text
+from models import Contact
+from database import contract_collection
 
 
 router = APIRouter(
@@ -18,8 +21,8 @@ file: UploadFile = File(...)
         raise HTTPException(status_code=400, detail="Uploaded file must have a filename")
 
     ext = os.path.splitext(file.filename)[1].lower()
-    if ext not in ALLOWED_EXTENSION:
-        raise  HTTPException(status_code=400, detail="File type must be pdf or txt formate.")
+    if ext.lstrip(".") not in ALLOWED_EXTENSION:
+        raise HTTPException(status_code=400, detail="File type must be pdf or txt format.")
 
     content = await file.read()
 
@@ -38,3 +41,23 @@ file: UploadFile = File(...)
         f.write(content)
 
     parsed = extract_text(file_path)
+
+    page_count = len(PdfReader(file_path).pages) if ext == ".pdf" else 0
+
+    contract_data = Contact(
+        file_name=unique_name,
+        original_name=file.filename,
+        text_content=parsed,
+        page_count=page_count,
+        word_count=len(parsed.split()),
+    )
+
+    doc = contract_data.model_dump()
+    result = contract_collection.insert_one(doc)
+    contract_data.id = str(result.inserted_id)
+
+    return{
+        "message": "File uploaded and processed successfully",
+        "contract": contract_data.model_dump(),
+        "id": contract_data.id
+    }

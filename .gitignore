@@ -33,3 +33,6 @@ dist/
 .vscode/
 .idea/
 .DS_Store
+
+# Uploaded files
+app/uploads/
