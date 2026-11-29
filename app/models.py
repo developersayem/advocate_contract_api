@@ -4,6 +4,7 @@ from datetime import datetime
 
 class Contact(BaseModel):
     id: Optional[str] = None
+    contract_id: Optional[str] = None
     file_name: str
     original_name: str
     upload_date: str = ""
